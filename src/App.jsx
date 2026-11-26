@@ -8,6 +8,8 @@ import TaskDetailOverlay from "./components/TaskDetailOverlay";
 import SolutionDetailStatic from "./components/SolutionDetailStatic";
 import ChatBubbleWidget from "./components/ChatBubbleWidget";
 import AIToolsPage from "./components/tools/AIToolsPage";
+import ReportReviewPanel from "./components/ReportReviewPanel";
+import QuickReportFlow from "./components/QuickReportFlow";
 import { findPhase, findTask, filterPhasesForStakeholder, filterTaskForStakeholder, sortedPhases } from "./lib/taskVisuals";
 
 // Chat bubble is intentionally withheld until the user has picked a task and
@@ -28,15 +30,36 @@ function loadSavedIds(key) {
 export default function App() {
   const [ctx, setCtx] = useState(initialAppContext);
   const [focusPhase, setFocusPhase] = useState(null); // phase currently zoomed into on the metro map
+  const [mapVersion, setMapVersion] = useState("v1");
+  const [expandedMapPhaseId, setExpandedMapPhaseId] = useState(null);
   const [savedScenarioIds, setSavedScenarioIds] = useState(() => loadSavedIds(SAVED_SCENARIOS_KEY));
   const [savedToolIds, setSavedToolIds] = useState(() => loadSavedIds(SAVED_TOOLS_KEY));
   const [favoriteToast, setFavoriteToast] = useState(null);
+  const [showReport, setShowReport] = useState(false);
+  const [showQuickReport, setShowQuickReport] = useState(false);
+
+  const enterMap = () => {
+    setFocusPhase(null);
+    setExpandedMapPhaseId(null);
+    setCtx((prev) => ({
+      ...prev,
+      state: APP_STATES.METRO_MAP,
+      selectedStakeholderId: "all",
+      selectedPhaseId: null,
+      selectedTaskId: null,
+      selectedScenarioId: null,
+    }));
+  };
 
   // Every screen transition starts scrolled to the top, regardless of where
   // the previous screen (or the metro map behind an overlay) was scrolled to.
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "auto" });
   }, [ctx.state]);
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("start") === "map") enterMap();
+  }, []);
 
   const goTo = (state, patch = {}) => setCtx((prev) => ({ ...prev, ...patch, state }));
   const backToHero = () => {
@@ -164,20 +187,33 @@ export default function App() {
           if (link === "AI Tools") {
             setFocusPhase(null);
             goTo(APP_STATES.AI_TOOLS);
+          } else if (link === "Use Cases" || link === "Scenarios") {
+            enterMap();
           }
         }}
       />
 
       <AnimatePresence mode="wait">
         {ctx.state === APP_STATES.HERO && (
-          <HeroState key="hero" onSelectRoleAndTask={() => goTo(APP_STATES.METRO_MAP)} />
+          <HeroState key="hero" onSelectRoleAndTask={enterMap} onQuickQuestions={() => setShowQuickReport(true)} />
         )}
 
         {ctx.state === APP_STATES.METRO_MAP && (
           <MetroMapState
             key="metro-map"
             selectedStakeholderId={ctx.selectedStakeholderId}
-            onSelectStakeholder={(id) => setCtx((prev) => ({ ...prev, selectedStakeholderId: id }))}
+            onSelectStakeholder={(id) => {
+              setFocusPhase(null);
+              setExpandedMapPhaseId(null);
+              setCtx((prev) => ({ ...prev, selectedStakeholderId: id, selectedPhaseId: null, selectedTaskId: null, selectedScenarioId: null }));
+            }}
+            mapVersion={mapVersion}
+            onMapVersionChange={(version) => {
+              setMapVersion(version);
+              setFocusPhase(null);
+            }}
+            expandedPhaseId={expandedMapPhaseId}
+            onExpandedPhaseChange={setExpandedMapPhaseId}
             focusPhase={focusPhase}
             onFocusPhase={setFocusPhase}
             onSelectTask={(task, phase) =>
@@ -185,6 +221,8 @@ export default function App() {
             }
             onBack={backToHero}
             onBackToStakeholderSelection={backToStakeholderSelection}
+            onReviewReport={() => setShowReport(true)}
+            reportCount={savedScenarioIds.size}
           />
         )}
 
@@ -248,6 +286,8 @@ export default function App() {
           {favoriteToast}
         </div>
       )}
+      {showReport && <ReportReviewPanel savedScenarioIds={savedScenarioIds} onRemove={toggleSavedScenario} onClose={() => setShowReport(false)} />}
+      {showQuickReport && <QuickReportFlow onClose={() => setShowQuickReport(false)} onBuildMyOwnReport={() => { setShowQuickReport(false); enterMap(); }} />}
     </div>
   );
 }

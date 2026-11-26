@@ -187,7 +187,7 @@ function reportPainTag(point) {
   return `<span style="background:${style.bg};border-color:${style.border};color:${style.text};">${escapeHtml(point)}</span>`;
 }
 
-function exportSavedReport(records, contact = {}) {
+export function exportSavedReport(records, contact = {}) {
   const rows = records
     .map(({ phase, task, scenario }, index) => {
       const painPoints = scenario.painPoints?.length ? scenario.painPoints : scenario.painPoint ? [scenario.painPoint] : [];
@@ -239,10 +239,18 @@ function exportSavedReport(records, contact = {}) {
     .join("");
 
   const preparedName = [contact.firstName, contact.surname].filter(Boolean).join(" ");
+  const homeUrl = window.location.origin;
+  const mapUrl = `${homeUrl}/?start=map`;
   const preparedLines = [
     preparedName && `<b>Prepared for:</b> ${escapeHtml(preparedName)}`,
     contact.company && `<b>Company:</b> ${escapeHtml(contact.company)}`,
     contact.position && `<b>Position:</b> ${escapeHtml(contact.position)}`,
+    contact.email && `<b>Email:</b> ${escapeHtml(contact.email)}`,
+    contact.role && `<b>Role perspective:</b> ${escapeHtml(contact.role)}`,
+    contact.phases && `<b>Focus phases:</b> ${escapeHtml(contact.phases)}`,
+    contact.painPoints && `<b>Selected challenges:</b> ${escapeHtml(contact.painPoints)}`,
+    contact.dataTypes && `<b>Information involved:</b> ${escapeHtml(contact.dataTypes)}`,
+    contact.outcome && `<b>Desired outcome:</b> ${escapeHtml(contact.outcome)}`,
     `<b>Generated:</b> ${new Date().toLocaleDateString()}`,
   ].filter(Boolean);
 
@@ -255,7 +263,9 @@ function exportSavedReport(records, contact = {}) {
         <style>
           @page { size: A4; margin: 16mm; }
           body { margin: 0; font-family: Inter, Arial, sans-serif; color: #101828; background: #eef3f8; font-size: 13px; }
-          .page { max-width: 820px; margin: 22px auto; background: rgba(255,255,255,.94); border: 1px solid #fff; border-radius: 22px; padding: 28px; box-shadow: 0 20px 58px rgba(43,58,90,.13); }
+          .page { max-width: 820px; margin: 22px auto; background: transparent; }
+          .success { margin: 0 0 18px; padding: 24px; border: 1px solid #fff; border-radius: 22px; background: rgba(255,255,255,.94); box-shadow: 0 20px 58px rgba(43,58,90,.13); text-align: center; }
+          .report-body { background: rgba(255,255,255,.94); border: 1px solid #fff; border-radius: 22px; padding: 28px; box-shadow: 0 20px 58px rgba(43,58,90,.13); }
           .header { display: flex; align-items: center; justify-content: space-between; gap: 22px; border-bottom: 1px solid #e2e8f0; padding-bottom: 18px; }
           .logo { width: 58px; height: 58px; border-radius: 13px; display: block; object-fit: cover; box-shadow: 0 12px 26px rgba(25,52,160,.16); }
           h1 { margin: 0; color: #1934a0; font-size: 26px; line-height: 1.12; }
@@ -277,8 +287,15 @@ function exportSavedReport(records, contact = {}) {
           .prepared-for { margin-top: 12px; font-size: 12px; line-height: 1.7; color: #475569; }
           .prepared-for b { color: #101828; }
           .actions { position: sticky; bottom: 18px; margin-top: 22px; display: flex; justify-content: flex-end; pointer-events: none; }
+          .report-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: 14px; }
+          .report-links a { display: inline-flex; align-items: center; border: 1px solid #dbe3ef; border-radius: 999px; background: #fff; color: #1934a0; padding: 9px 14px; font-size: 11px; font-weight: 800; text-decoration: none; }
+          .success-inner { padding: 20px; border-radius: 18px; background: #eef3ff; }
+          .success h1 { font-size: 24px; }
+          .success p { margin: 6px 0 14px; color: #52627d; }
+          .success .report-links { justify-content: center; }
+          .success .report-links a.primary { background: #1934a0; color: white; border-color: #1934a0; }
           button { pointer-events: auto; border: 0; border-radius: 999px; background: #1934a0; color: #fff; padding: 10px 15px; font-size: 11px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; box-shadow: 0 12px 28px rgba(25,52,160,.18); }
-          @media print { body { background: #fff; font-size: 11px; } .page { box-shadow: none; margin: 0; max-width: none; border: 0; border-radius: 0; padding: 0; } .scenario { padding: 14px; margin-top: 10px; } .actions { display: none; } }
+          @media print { body { background: #fff; font-size: 11px; } .page { box-shadow: none; margin: 0; max-width: none; } .success { display: none !important; } .report-body { box-shadow: none; border: 0; border-radius: 0; padding: 0; } .scenario { padding: 14px; margin-top: 10px; } .actions { display: none; } }
         </style>
         <script>
           function printReport() {
@@ -291,6 +308,8 @@ function exportSavedReport(records, contact = {}) {
       </head>
       <body>
         <main class="page">
+          <section class="success"><div class="success-inner"><h1>Congratulations, your report is ready</h1><p>Your tailored AI opportunity report has been generated.</p><nav class="report-links" aria-label="Continue"><a href="${homeUrl}">Return to AAL home</a><a class="primary" href="${mapUrl}">Build my own report →</a></nav></div></section>
+          <div class="report-body">
           <header class="header">
             <div>
               <h1>Saved Pain Point Use Case Report</h1>
@@ -306,6 +325,7 @@ function exportSavedReport(records, contact = {}) {
           </section>
           ${rows || "<p>No saved use cases yet.</p>"}
           <div class="actions"><button type="button" onclick="printReport()">Print / Save PDF</button></div>
+          </div>
         </main>
       </body>
     </html>
@@ -325,25 +345,7 @@ function exportSavedReport(records, contact = {}) {
   }
 }
 
-function FavoriteButton({ active, onClick, label = "Save use case" }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={label}
-      aria-pressed={active}
-      className={`flex h-10 w-10 items-center justify-center rounded-full border transition hover:-translate-y-0.5 ${
-        active
-          ? "border-amber-200 bg-amber-50 text-amber-500 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.75),inset_0_0_14px_rgba(245,166,35,0.18)]"
-          : "border-slate-200/80 bg-white/72 text-slate-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.82)] hover:text-[var(--color-brand)]"
-      }`}
-    >
-      <Star size={18} strokeWidth={2} fill={active ? "currentColor" : "none"} />
-    </button>
-  );
-}
-
-function ScenarioCard({ scenario, index, onExploreScenario, isSaved, onToggleSavedScenario }) {
+function ScenarioCard({ scenario, index, isSaved, onToggleSavedScenario }) {
   const painPoints = scenario.painPoints?.length ? scenario.painPoints : scenario.painPoint ? [scenario.painPoint] : [];
   const primary = painStyle(painPoints[0] || scenario.label);
   const tools = (scenario.aiTools?.length ? scenario.aiTools : scenario.solutions ?? []).map(getSuggestedTool);
@@ -366,10 +368,6 @@ function ScenarioCard({ scenario, index, onExploreScenario, isSaved, onToggleSav
           "inset 10px 12px 24px rgba(255,255,255,.86), inset -10px -12px 22px rgba(148,163,184,.08), 0 26px 70px rgba(48,58,86,.15)",
       }}
     >
-      <div className="absolute right-5 top-5">
-        <FavoriteButton active={isSaved} onClick={() => onToggleSavedScenario?.(scenario.id)} />
-      </div>
-
       <div className="mb-3 flex items-center gap-2">
         <span className="h-[3px] w-7 rounded-full" style={{ background: primary.accent }} />
         <p className="font-body text-[12px] font-extrabold uppercase tracking-[0.24em] text-slate-500">
@@ -377,7 +375,7 @@ function ScenarioCard({ scenario, index, onExploreScenario, isSaved, onToggleSav
         </p>
       </div>
 
-      <h2 className="pr-12 font-body text-[22px] font-extrabold leading-tight text-slate-950">
+      <h2 className="font-body text-[22px] font-extrabold leading-tight text-slate-950">
         {scenario.label || scenario.name}
       </h2>
 
@@ -460,11 +458,11 @@ function ScenarioCard({ scenario, index, onExploreScenario, isSaved, onToggleSav
       <div className="mt-7 flex justify-end">
         <button
           type="button"
-          onClick={() => onExploreScenario?.(scenario)}
+          onClick={() => onToggleSavedScenario?.(scenario.id)}
           className="group inline-flex items-center gap-2 rounded-full border border-white/80 bg-[var(--color-brand)] px-5 py-2.5 font-body text-[12px] font-extrabold uppercase tracking-[0.18em] text-white shadow-[0_14px_32px_rgba(25,52,160,0.24)] transition hover:-translate-y-0.5 hover:bg-slate-950 hover:shadow-[0_18px_38px_rgba(15,23,42,0.22)]"
         >
-          Explore the Tools
-          <span className="text-base leading-none transition-transform group-hover:translate-x-0.5">→</span>
+          {isSaved ? "Added to my report" : "Add to my report"}
+          <span className="text-base leading-none transition-transform group-hover:translate-x-0.5">{isSaved ? "✓" : "+"}</span>
         </button>
       </div>
     </motion.article>
@@ -664,7 +662,7 @@ export default function TaskDetailOverlay({
                   </div>
                 {savedRecords.length === 0 ? (
                   <p className="mt-3 font-body text-sm font-semibold leading-6 text-slate-500">
-                    No saved use cases yet. Use the star on a use case card to save it.
+                  No use cases in your report yet. Choose “Add to my report” on a use case card to add one.
                   </p>
                 ) : (
                   <div className="mt-4 max-h-[360px] space-y-3 overflow-y-auto pr-1">
@@ -695,9 +693,6 @@ export default function TaskDetailOverlay({
                 >
                   Export Saved Report
                 </button>
-                <p className="mt-3 font-body text-xs font-semibold leading-5 text-slate-500">
-                  Future report export can include the AAL logo, task context, pain points, use cases, and AI solutions.
-                </p>
                 </div>
               </>
             )}

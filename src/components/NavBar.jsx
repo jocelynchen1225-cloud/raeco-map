@@ -1,9 +1,9 @@
-const NAV_LINKS = ["Use Cases", "Stakeholders", "AI Tools", "Insight & Stories"];
-const LIVE_LINKS = new Set(["AI Tools"]);
+const NAV_LINKS = ["Use Cases", "AI Tools", "Insight & Stories"];
+const LIVE_LINKS = new Set(["Use Cases", "AI Tools"]);
 
 export default function NavBar({ activeLink = null, onNavigate, onHome }) {
   return (
-    <header className="relative z-20 flex items-center justify-between px-10 py-6 md:px-16">
+    <header className="sticky top-0 z-[70] flex items-center justify-between border-b border-white/60 bg-white/78 px-6 py-4 shadow-[0_8px_28px_rgba(30,40,70,.045)] backdrop-blur-2xl md:px-16 md:py-5">
       <button
         type="button"
         onClick={onHome}

@@ -7,6 +7,8 @@ import StakeholderPopup from "./StakeholderPopup";
 import StakeholderLegend from "./StakeholderLegend";
 import stakeholders from "../data/stakeholders.json";
 import BackButton from "./BackButton";
+import LifecycleMapV2 from "./LifecycleMapV2";
+import LifecycleMapV3 from "./LifecycleMapV3";
 
 export default function MetroMapState({
   selectedStakeholderId,
@@ -15,7 +17,12 @@ export default function MetroMapState({
   onFocusPhase,
   onSelectTask,
   onBack,
-  onBackToStakeholderSelection,
+  onReviewReport,
+  reportCount = 0,
+  mapVersion = "v1",
+  onMapVersionChange,
+  expandedPhaseId,
+  onExpandedPhaseChange,
 }) {
   const locked = !selectedStakeholderId;
   const [collapsed, setCollapsed] = useState(false);
@@ -31,21 +38,33 @@ export default function MetroMapState({
       <div className="relative">
         {!locked && !focusPhase && (
           <>
-            <BackButton onClick={onBackToStakeholderSelection} className="fixed left-6 top-28 z-20" />
+            <BackButton onClick={onBack} className="fixed left-6 top-28 z-20" />
 
             <div className="fixed left-1/2 top-28 z-20 flex -translate-x-1/2 items-center gap-2 rounded-full border border-white/85 bg-white/75 px-5 py-3 font-body text-sm font-extrabold text-[var(--color-ink)] shadow-[0_14px_40px_rgba(25,52,160,0.13)] backdrop-blur-xl">
               <span className="text-[var(--color-brand)]">Viewing as</span>
-              <span>{selectedStakeholder?.label ?? "All Stakeholders"}</span>
+              <span>{selectedStakeholder?.label ?? (selectedStakeholderId === "all" ? "All roles" : "All Stakeholders")}</span>
+            </div>
+            <div className="fixed left-1/2 top-[224px] z-20 max-w-[min(90vw,34rem)] -translate-x-1/2 rounded-2xl border border-white/80 bg-white/75 px-4 py-2.5 text-center font-body text-[11px] leading-4 text-slate-600 shadow-[0_10px_30px_rgba(25,52,160,.08)] backdrop-blur-xl">
+              {mapVersion === "v1" ? "Select a Phase, then a Task to view its Use Cases." : "Open a Phase to explore its Tasks, then select a Task to view Use Cases."}
+              <span className="ml-1.5 font-extrabold text-[var(--color-brand)]">Showing: {selectedStakeholder?.label ?? (selectedStakeholderId === "all" ? "All roles" : "All roles")}</span>
+              {selectedStakeholderId === "all" && <span className="ml-1">· Select a role in the sidebar to filter the map.</span>}
             </div>
 
-            <button
+            {mapVersion === "v1" && <button
               type="button"
               onClick={() => setCollapsed((v) => !v)}
               className="fixed left-6 top-[172px] z-20 flex items-center gap-2 rounded-full border border-white/85 bg-white/75 px-5 py-3 font-body text-sm font-semibold text-[var(--color-ink)] shadow-[0_14px_40px_rgba(25,52,160,0.13)] backdrop-blur-xl transition hover:-translate-y-0.5 hover:text-[var(--color-brand)]"
             >
               {collapsed ? <Eye size={16} /> : <EyeOff size={16} />}
               {collapsed ? "Expand tasks" : "Collapse"}
-            </button>
+            </button>}
+            <div className="fixed left-1/2 top-[172px] z-20 flex -translate-x-1/2 items-center rounded-full border border-white/85 bg-white/75 p-1.5 font-body shadow-[0_14px_40px_rgba(25,52,160,0.13)] backdrop-blur-xl">
+              {[['v1', 'V1 · Network'], ['v2', 'V2 · Lifecycle'], ['v3', 'V3 · Phases']].map(([version, label]) => (
+                <button key={version} type="button" aria-pressed={mapVersion === version} onClick={() => onMapVersionChange?.(version)} className={`rounded-full px-4 py-2.5 text-xs font-extrabold transition ${mapVersion === version ? "bg-[var(--color-brand)] text-white shadow-sm" : "text-slate-600 hover:text-[var(--color-brand)]"}`}>
+                  {label}
+                </button>
+              ))}
+            </div>
           </>
         )}
 
@@ -57,11 +76,11 @@ export default function MetroMapState({
             filter containing block, which breaks how descendant
             `backdrop-filter` elements (the glass phase/task nodes) sample the
             page behind them. */}
-        <div
+        {mapVersion === "v1" ? <div
           className={locked ? "pointer-events-none select-none" : ""}
           style={{ filter: locked ? "blur(16px)" : "none", transition: "filter 0.7s ease" }}
         >
-          <div className="mx-auto w-full max-w-5xl px-4 pb-16 pt-10">
+          <div className="mx-auto w-full max-w-5xl px-4 pb-16 pt-10 lg:mr-[250px]">
             <MetroMap
               onSelectPhase={onFocusPhase}
               onSelectTask={onSelectTask}
@@ -69,11 +88,17 @@ export default function MetroMapState({
               collapsed={collapsed}
             />
           </div>
-        </div>
+        </div> : mapVersion === "v2" ? <LifecycleMapV2 selectedStakeholderId={selectedStakeholderId} expandedPhaseId={expandedPhaseId} onExpandedPhaseChange={onExpandedPhaseChange} onSelectTask={onSelectTask} /> : <LifecycleMapV3 selectedStakeholderId={selectedStakeholderId} onExplorePhase={onFocusPhase} onSelectTask={onSelectTask} />}
 
         <StakeholderLegend
-          className="fixed right-6 top-28 z-10 hidden lg:block"
+          className="fixed right-6 top-[176px] z-30 hidden lg:block"
           style={{ filter: locked ? "blur(16px)" : "none", transition: "filter 0.7s ease" }}
+          selectedStakeholderId={selectedStakeholderId}
+          onSelectStakeholder={locked ? undefined : onSelectStakeholder}
+        />
+
+        <StakeholderLegend
+          className="fixed bottom-3 left-3 right-3 z-30 max-h-32 overflow-hidden lg:hidden"
           selectedStakeholderId={selectedStakeholderId}
           onSelectStakeholder={locked ? undefined : onSelectStakeholder}
         />
@@ -92,7 +117,7 @@ export default function MetroMapState({
         </AnimatePresence>
       </div>
 
-      {!locked && focusPhase && (
+      {!locked && mapVersion !== "v1" && focusPhase && (
         <MetroFocusView
           phase={focusPhase}
           selectedStakeholderId={selectedStakeholderId}
@@ -103,6 +128,10 @@ export default function MetroMapState({
           onSelectStakeholder={onSelectStakeholder}
         />
       )}
+      {!locked && <div className="fixed right-6 top-28 z-[95] flex items-center gap-3 rounded-full border border-white/85 bg-white/85 p-2 pl-4 font-body text-xs font-extrabold text-[var(--color-brand)] shadow-[0_12px_34px_rgba(25,52,160,.15)] backdrop-blur-xl">
+        <span>{reportCount} in report</span>
+        <button type="button" onClick={onReviewReport} className="rounded-full bg-[var(--color-brand)] px-4 py-2.5 text-white transition hover:bg-slate-950">Review report</button>
+      </div>}
     </motion.section>
   );
 }

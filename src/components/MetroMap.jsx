@@ -242,7 +242,7 @@ export default function MetroMap({ onSelectPhase, onSelectTask, selectedStakehol
         width={width}
         height={layout.totalHeight}
         viewBox={`0 0 ${width} ${layout.totalHeight}`}
-        className="absolute left-0 top-0 overflow-visible"
+        className="absolute left-0 top-0 z-0 overflow-visible"
       >
         <AnimatePresence>
           {layout.segments.map((seg) => {
@@ -274,8 +274,7 @@ export default function MetroMap({ onSelectPhase, onSelectTask, selectedStakehol
                 strokeLinejoin="round"
                 opacity={0.88}
                 initial={{ pathLength: 0 }}
-                whileInView={{ pathLength: 1 }}
-                viewport={{ once: true, margin: "-10% 0px" }}
+                animate={{ pathLength: 1, opacity: 0.88 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 1.1, ease: [0.3, 0.1, 0.2, 1] }}
               />
@@ -284,7 +283,7 @@ export default function MetroMap({ onSelectPhase, onSelectTask, selectedStakehol
         </AnimatePresence>
       </svg>
 
-      <div className="relative">
+      <div className="relative z-[1]">
         <AnimatePresence>
           {layout.nodes.map((node) => {
             if (node.type === "task") {
