@@ -7,4 +7,7 @@ export default defineConfig({
   server: {
     host: true,
   },
+  preview: {
+    allowedHosts: ["map-v3-7bcm.onrender.com"],
+  },
 })
