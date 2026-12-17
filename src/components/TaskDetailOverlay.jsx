@@ -1,3 +1,4 @@
+import { archiveReport } from "../lib/reportHistory";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Star, X } from "lucide-react";
@@ -163,7 +164,7 @@ function getAalInsight(scenario) {
   return scenario?.id ? aalScenarioInsights[scenario.id] : null;
 }
 
-function savedScenarioRecords(savedScenarioIds) {
+export function savedScenarioRecords(savedScenarioIds) {
   const ids = savedScenarioIds ?? new Set();
   return sortedPhases.flatMap((phase) =>
     phase.tasks.flatMap((task) =>
@@ -330,6 +331,7 @@ export function exportSavedReport(records, contact = {}) {
       </body>
     </html>
   `;
+  archiveReport(reportHtml, contact.outcome ? "Recommended report" : "Custom report");
   const reportBlob = new Blob([reportHtml], { type: "text/html;charset=utf-8" });
   const reportUrl = URL.createObjectURL(reportBlob);
   const reportWindow = window.open(reportUrl, "_blank");

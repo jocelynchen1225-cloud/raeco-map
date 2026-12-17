@@ -294,7 +294,7 @@ function CaseStudyCarousel() {
         <div>
           <p className="font-body text-[10px] font-extrabold uppercase tracking-[.2em] text-[var(--color-brand)]">From the field</p>
           <h2 className="mt-2 font-body text-3xl font-extrabold tracking-tight text-[var(--color-brand)] md:text-4xl">From AI ambition to real-world change.</h2>
-          <p className="mt-2 max-w-2xl font-body text-sm leading-6 text-[var(--color-ink)]/65 md:text-base">Explore draft industry case studies on bidding, design and energy operations.</p>
+          <p className="mt-2 max-w-2xl font-body text-sm leading-6 text-[var(--color-ink)]/65 md:text-base">Explore industry case studies on bidding, design and energy operations.</p>
         </div>
         <div className="hidden shrink-0 gap-2 sm:flex">
           <button type="button" onClick={() => move(-1)} aria-label="Previous case study" className="grid h-11 w-11 place-items-center rounded-full border border-slate-200 bg-white text-[var(--color-brand)] shadow-sm transition hover:bg-slate-50"><ArrowLeft size={18}/></button>

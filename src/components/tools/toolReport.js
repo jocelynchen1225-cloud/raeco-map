@@ -1,3 +1,4 @@
+import { archiveReport } from "../../lib/reportHistory";
 import aalLogoDataUrl from "../../../public/logo.png?inline";
 import stakeholders from "../../data/stakeholders.json";
 import phases from "../../data/phases.json";
@@ -134,6 +135,7 @@ export function exportSavedToolsReport(toolRecords, contact = {}) {
       </body>
     </html>
   `;
+  archiveReport(reportHtml, "AI tools report");
   const reportBlob = new Blob([reportHtml], { type: "text/html;charset=utf-8" });
   const reportUrl = URL.createObjectURL(reportBlob);
   const reportWindow = window.open(reportUrl, "_blank");

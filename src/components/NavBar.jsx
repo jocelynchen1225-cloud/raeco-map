@@ -1,4 +1,4 @@
-const NAV_LINKS = ["Use Cases", "AI Tools", "Insight & Stories"];
+const NAV_LINKS = ["Use Cases", "AI Tools", "Insight & Stories", "Report"];
 const LIVE_LINKS = new Set(["Use Cases", "AI Tools"]);
 
 export default function NavBar({ activeLink = null, onNavigate, onHome }) {
@@ -19,16 +19,17 @@ export default function NavBar({ activeLink = null, onNavigate, onHome }) {
         </span>
       </button>
 
-      <nav className="hidden items-center gap-10 md:flex">
+      <a href="?reports" className="md:hidden text-sm font-semibold text-blue-900">Report</a>
+      <nav className="hidden items-center gap-4 md:flex lg:gap-10">
         {NAV_LINKS.map((link) => {
           const active = link === activeLink;
           return (
             <a
               key={link}
-              href={link === "Insight & Stories" ? "?stories" : "#"}
+              href={link === "Report" ? "?reports" : link === "Insight & Stories" ? "?stories" : "#"}
               aria-current={active ? "page" : undefined}
               onClick={(e) => {
-                if (link === "Insight & Stories") return;
+                if (link === "Report" || link === "Insight & Stories") return;
                 e.preventDefault();
                 if (LIVE_LINKS.has(link)) onNavigate?.(link);
               }}
