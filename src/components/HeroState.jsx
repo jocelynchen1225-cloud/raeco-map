@@ -2,13 +2,27 @@ import { motion } from "framer-motion";
 import LandingIndustryStrip from "./LandingIndustryStrip";
 import LandingExtras from "./LandingExtras";
 
-function ReportPathPreview() {
+function ReportPathCard({ fast = false, title, description, steps, onClick }) {
+  const accent = fast ? "text-orange-700" : "text-[var(--color-brand)]";
+  const tint = fast ? "bg-orange-50" : "bg-[var(--color-brand)]/6";
   return (
-    <div className="mt-6 flex h-32 items-center justify-center rounded-2xl bg-slate-50/80 px-4" aria-label="Build a report by choosing phases, tasks, and use cases">
-      <div className="flex flex-wrap items-center justify-center gap-2 font-body text-[10px] font-extrabold uppercase tracking-wide text-[var(--color-brand)] sm:gap-3">
-        {["Phase", "Task", "Use case", "Report"].map((step, index) => <span key={step} className="flex items-center gap-2 sm:gap-3"><span className="rounded-full border border-[var(--color-brand)]/15 bg-white px-3 py-2 shadow-sm">{step}</span>{index < 3 && <span className="text-slate-400" aria-hidden="true">→</span>}</span>)}
-      </div>
-    </div>
+    <button type="button" onClick={onClick}
+      className="flex min-w-0 cursor-pointer flex-col rounded-[28px] border border-slate-100 bg-white/85 p-5 text-left shadow-[0_12px_36px_rgba(25,52,100,.09)] backdrop-blur-md transition hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-[var(--color-brand)] sm:p-7 xl:px-9 xl:py-10">
+      <span className={`text-[10px] font-bold uppercase tracking-[.16em] ${accent}`}>{fast ? "Fast" : "Most customised"}</span>
+      <span className="mt-4 font-serif text-[25px] font-bold leading-tight text-[var(--color-ink)]">{title}</span>
+      <span className="mt-3 mb-6 text-[15px] leading-6 text-slate-600">{description}</span>
+      <span className="mt-auto flex flex-wrap items-center gap-x-1.5 gap-y-2">
+        {steps.map((step, index) => (
+          <span key={step} className="inline-flex items-center gap-1.5">
+            {index > 0 && <span aria-hidden="true" className="text-xs text-slate-400">→</span>}
+            <span className={`whitespace-nowrap rounded-xl px-3 py-3 text-[10px] font-bold uppercase tracking-wide ${index === steps.length - 1 ? "bg-[var(--color-brand)] text-white" : tint + " " + accent}`}>{step}</span>
+          </span>
+        ))}
+      </span>
+      <span className={`mt-5 inline-flex self-start items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold text-white ${fast ? "bg-orange-700" : "bg-[var(--color-brand)]"}`}>
+        {fast ? "Get recommendations" : "Start exploring"} <span aria-hidden="true">→</span>
+      </span>
+    </button>
   );
 }
 
@@ -19,40 +33,30 @@ export default function HeroState({ onSelectRoleAndTask, onQuickQuestions }) {
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: "easeOut" }}
-        className="mx-auto flex max-w-4xl flex-col items-center gap-6 pt-4 text-center md:pt-6"
+        className="mx-auto flex max-w-[64rem] flex-col items-center pt-8 text-center md:pt-[clamp(3rem,6vw,5.5rem)]"
       >
         <LandingIndustryStrip />
 
-        <h1 className="font-body text-[34px] font-extrabold leading-[1.15] text-[var(--color-brand)] md:text-[46px]">
-          Build an AI implementation report for your team
+        <h1 className="mt-8 font-serif text-[clamp(2.25rem,4.65vw,4rem)] font-bold leading-[1.12] tracking-[-.025em] text-[var(--color-brand)]">
+          Build an AI implementation report for <span className="whitespace-nowrap">your team</span>
         </h1>
 
-        <p className="max-w-2xl font-body text-base leading-relaxed text-[var(--color-ink)] md:text-lg">
+        <p className="mt-6 max-w-[41rem] font-body text-base leading-relaxed text-slate-600 md:text-[17px]">
           Explore AI opportunities across the REACO project lifecycle and turn the roles, tasks, and use cases that matter into a practical team report.
         </p>
 
-        <div className="mt-3 grid w-full max-w-5xl gap-5 text-left md:grid-cols-2">
-          <article className="rounded-[28px] border border-[var(--color-brand)]/20 bg-white/90 p-6 shadow-[0_22px_58px_rgba(25,52,160,.12)] md:p-7">
-            <span className="rounded-full bg-[var(--color-brand)]/8 px-3 py-1.5 font-body text-[10px] font-extrabold uppercase tracking-[.15em] text-[var(--color-brand)]">Most customised</span>
-            <h2 className="mt-4 font-body text-2xl font-extrabold text-[var(--color-ink)]">Build my own report</h2>
-            <p className="mt-2 font-body text-sm leading-6 text-slate-600">For teams who want to explore in depth. Choose a role, browse phases, tasks, and use cases, then add only the opportunities that fit your team to a tailored report.</p>
-            <ReportPathPreview />
-            <button type="button" onClick={onSelectRoleAndTask} className="mt-5 inline-flex items-center gap-2 rounded-full bg-[var(--color-brand)] px-5 py-3 font-body text-sm font-extrabold text-white shadow-md transition hover:-translate-y-0.5">Step into the map <span aria-hidden="true">→</span></button>
-          </article>
-          <article className="rounded-[28px] border border-white bg-white/75 p-6 shadow-[0_18px_48px_rgba(48,58,86,.1)] md:p-7">
-            <span className="rounded-full bg-slate-100 px-3 py-1.5 font-body text-[10px] font-extrabold uppercase tracking-[.15em] text-slate-600">Fast</span>
-            <h2 className="mt-4 font-body text-2xl font-extrabold text-[var(--color-ink)]">Get a recommended report</h2>
-            <p className="mt-2 font-body text-sm leading-6 text-slate-600">For a faster starting point. Answer five short questions to get a ready-to-review report matched to your role, project priorities, and challenges.</p>
-            <div className="mt-6 flex h-32 items-center justify-center rounded-2xl bg-slate-50/80">
-              <div className="flex items-center gap-3 font-body text-xs font-bold text-slate-500"><span className="grid h-10 w-10 place-items-center rounded-full bg-white text-[var(--color-brand)] shadow-sm">01</span><span className="h-px w-8 bg-slate-300"/><span className="grid h-10 w-10 place-items-center rounded-full bg-white text-[var(--color-brand)] shadow-sm">05</span><span className="h-px w-8 bg-slate-300"/><span className="grid h-10 w-10 place-items-center rounded-full bg-white text-[var(--color-brand)] shadow-sm">PDF</span></div>
-            </div>
-            <button type="button" onClick={onQuickQuestions} className="mt-5 inline-flex items-center gap-2 rounded-full border border-[var(--color-brand)]/20 bg-white px-5 py-3 font-body text-sm font-extrabold text-[var(--color-brand)] transition hover:-translate-y-0.5">Quick questions <span aria-hidden="true">→</span></button>
-          </article>
+        <div className="mx-auto mt-8 mb-12 grid w-full gap-6 text-left md:mt-14 md:mb-20 md:grid-cols-2">
+          <ReportPathCard title="Build my own report"
+            description="For teams who want to explore in depth. Choose a role, browse phases, tasks, and use cases, then add only the opportunities that fit your team to a tailored report."
+            steps={["Phase", "Task", "Use case", "Report"]} onClick={onSelectRoleAndTask} />
+          <ReportPathCard fast title="Get a recommended report"
+            description="For a faster starting point. Answer five short questions to get a ready-to-review report matched to your role, project priorities, and challenges."
+            steps={["5 questions", "Matched picks", "PDF report"]} onClick={onQuickQuestions} />
         </div>
 
       </motion.div>
 
-      <LandingExtras onExploreMap={onSelectRoleAndTask} />
+      <LandingExtras />
     </section>
   );
 }

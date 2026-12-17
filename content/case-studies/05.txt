@@ -1,0 +1,17 @@
+Guangming Power Model: Generating Load-Transfer Schemes in 30 Seconds at 100% Accuracy
+
+Grid operations
+
+In a mega-city power grid, the speed and accuracy of fault response directly determine supply reliability. During spring maintenance at State Grid Shanghai, operators needed to simulate and resolve full-station power-loss scenarios for 35 kV substations. Traditionally, preparing a viable load-transfer scheme required substantial manual analysis of network topology, loading conditions, and operational constraints.
+
+Using the trillion-parameter multimodal Guangming Power Model, State Grid Shanghai deployed a “main-distribution integrated load-transfer agent.” In the Pudong area, dispatchers completed a full-station outage simulation in approximately three minutes. The system generated the recommended load-transfer scheme in under 30 seconds with 100% accuracy. Fault perception itself moved from hour-level to minute-level, and overall work-order processing cycles shortened by roughly 55%.
+
+The Guangming model serves as the cognitive foundation, while the specialized agent applies domain logic for topology analysis, capacity checking, and scheme ranking. The combination allows the system to propose operationally feasible plans rather than generic suggestions. Human operators retain final authority, but the time required to reach a high-quality decision collapses dramatically.
+
+This application sits at the intersection of AI and critical infrastructure management. In reliability engineering terms, it reduces both mean time to diagnose and mean time to decide. In economic terms, every minute of avoided outage or accelerated restoration has a measurable cost for industrial and commercial customers. At city scale, the cumulative value is substantial.
+
+The broader strategic context is State Grid’s effort to move from automated to intelligently autonomous grid operations. The load-transfer agent is one concrete realization of that vision: a system that can reason over real-time and historical data, respect hard operational constraints, and produce actionable plans at machine speed.
+
+For AI transformation executives, the case highlights the power of vertical foundation models. A general-purpose large language model would lack the electrical and topological knowledge required for safe recommendations. The Guangming model’s domain-specific pre-training and subsequent agent specialization were essential. The architecture also illustrates a practical human-AI division of labor: the model and agent generate and rank options; the dispatcher selects and authorizes.
+
+As urban power systems incorporate more distributed energy resources and face higher reliability expectations, the ability to generate safe, accurate restoration plans in seconds will become table stakes. State Grid Shanghai’s results show that this capability is already moving from laboratory demonstration into operational practice.

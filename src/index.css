@@ -28,3 +28,17 @@ body {
   color: var(--color-ink);
   font-family: var(--font-body);
 }
+
+.phase-treemap { height: clamp(19rem,40vh,26rem); }
+.phase-split { display:flex; gap:4px; height:100%; }
+.phase-tile { display:flex; flex-direction:column; justify-content:center; gap:.4rem; width:100%; height:100%; padding:.65rem; border-radius:.8rem; text-align:left; overflow:auto; line-height:1.2; overflow-wrap:anywhere; }
+.phase-tile:hover,.phase-tile:focus-visible { outline:2px solid #20379d; outline-offset:-2px; }
+@media(max-width:760px){.phase-treemap{height:auto}.phase-split{display:contents}.phase-treemap>div div{display:contents}.phase-tile{margin-bottom:4px}}
+
+.phase-tile{justify-content:space-between;background:linear-gradient(145deg,color-mix(in srgb,var(--tile-color) 17%,white),white 85%);border:1px solid color-mix(in srgb,var(--tile-color) 42%,#e4e8ef);color:#19223c;padding:.8rem;}
+.phase-tile strong{font-weight:600}
+.phase-tile small,.phase-bars{display:inline-flex;align-items:baseline;gap:6px;color:#556386}
+.phase-bars{align-items:flex-end;gap:2px}
+.phase-bars i{width:3px;border-radius:2px}
+.phase-tip{position:fixed;z-index:150;pointer-events:none;background:white;border:1px solid #dce2ee;border-radius:16px;padding:16px;width:min(330px,94vw);box-shadow:0 12px 36px #1d315426;color:#1d2943;font-size:14px;line-height:1.4}
+.phase-tip strong{font-size:17px}.phase-tip p{color:#617094;margin-top:4px}

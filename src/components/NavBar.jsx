@@ -25,9 +25,10 @@ export default function NavBar({ activeLink = null, onNavigate, onHome }) {
           return (
             <a
               key={link}
-              href="#"
+              href={link === "Insight & Stories" ? "?stories" : "#"}
               aria-current={active ? "page" : undefined}
               onClick={(e) => {
+                if (link === "Insight & Stories") return;
                 e.preventDefault();
                 if (LIVE_LINKS.has(link)) onNavigate?.(link);
               }}

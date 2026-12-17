@@ -26,6 +26,7 @@ export default function MetroMapState({
 }) {
   const locked = !selectedStakeholderId;
   const [collapsed, setCollapsed] = useState(false);
+  const [rolesOpen, setRolesOpen] = useState(true);
   const selectedStakeholder = stakeholders.find((stakeholder) => stakeholder.id === selectedStakeholderId);
 
   return (
@@ -36,7 +37,7 @@ export default function MetroMapState({
       className="relative flex min-h-[calc(100vh-100px)] flex-col"
     >
       <div className="relative">
-        {!locked && !focusPhase && (
+        {!locked && !focusPhase && mapVersion !== "v3" && (
           <>
             <BackButton onClick={onBack} className="fixed left-6 top-28 z-20" />
 
@@ -88,8 +89,20 @@ export default function MetroMapState({
               collapsed={collapsed}
             />
           </div>
-        </div> : mapVersion === "v2" ? <LifecycleMapV2 selectedStakeholderId={selectedStakeholderId} expandedPhaseId={expandedPhaseId} onExpandedPhaseChange={onExpandedPhaseChange} onSelectTask={onSelectTask} /> : <LifecycleMapV3 selectedStakeholderId={selectedStakeholderId} onExplorePhase={onFocusPhase} onSelectTask={onSelectTask} />}
+        </div> : mapVersion === "v2" ? <LifecycleMapV2 selectedStakeholderId={selectedStakeholderId} expandedPhaseId={expandedPhaseId} onExpandedPhaseChange={onExpandedPhaseChange} onSelectTask={onSelectTask} /> : <div className="px-4 pt-6 md:px-8">
+          <div className="mb-5 flex flex-wrap items-center gap-3">
+            <BackButton onClick={onBack} />
+            {["v1", "v2", "v3"].map((v,i) => <button key={v} aria-pressed={v===mapVersion} className="rounded-full border px-4 py-2 text-sm font-bold aria-pressed:bg-blue-900 aria-pressed:text-white" onClick={() => onMapVersionChange(v)}>{["V1 · Network","V2 · Lifecycle","V3 · Phases"][i]}</button>)}
+            <button className="ml-auto rounded-full border px-4 py-2 font-bold" aria-expanded={rolesOpen} onClick={() => setRolesOpen(!rolesOpen)}>Viewing as {selectedStakeholder?.label ?? "All roles"} ▾</button>
+            <button className="rounded-full bg-blue-900 px-4 py-2 font-bold text-white" onClick={onReviewReport}>Review report · {reportCount}</button>
+          </div>
+          <div className="relative flex flex-col-reverse items-start gap-4 lg:flex-row">
+            <LifecycleMapV3 selectedStakeholderId={selectedStakeholderId} expandedPhaseId={expandedPhaseId} onExplorePhase={(phase) => {onExpandedPhaseChange(phase?.id ?? null); setRolesOpen(!phase);}} onSelectTask={onSelectTask}/>
+            {rolesOpen && <StakeholderLegend className={expandedPhaseId ? "absolute right-0 top-0 z-40 bg-white shadow-xl" : "sticky top-24 z-10 max-w-full shrink-0 max-lg:static"} selectedStakeholderId={selectedStakeholderId} onSelectStakeholder={onSelectStakeholder}/>}
+          </div>
+        </div>}
 
+        {mapVersion !== "v3" && <>
         <StakeholderLegend
           className="fixed right-6 top-[176px] z-30 hidden lg:block"
           style={{ filter: locked ? "blur(16px)" : "none", transition: "filter 0.7s ease" }}
@@ -103,6 +116,7 @@ export default function MetroMapState({
           onSelectStakeholder={locked ? undefined : onSelectStakeholder}
         />
 
+        </>}
         <AnimatePresence>
           {locked && (
             <motion.div
@@ -128,7 +142,7 @@ export default function MetroMapState({
           onSelectStakeholder={onSelectStakeholder}
         />
       )}
-      {!locked && <div className="fixed right-6 top-28 z-[95] flex items-center gap-3 rounded-full border border-white/85 bg-white/85 p-2 pl-4 font-body text-xs font-extrabold text-[var(--color-brand)] shadow-[0_12px_34px_rgba(25,52,160,.15)] backdrop-blur-xl">
+      {!locked && mapVersion !== "v3" && <div className="fixed right-6 top-28 z-[95] flex items-center gap-3 rounded-full border border-white/85 bg-white/85 p-2 pl-4 font-body text-xs font-extrabold text-[var(--color-brand)] shadow-[0_12px_34px_rgba(25,52,160,.15)] backdrop-blur-xl">
         <span>{reportCount} in report</span>
         <button type="button" onClick={onReviewReport} className="rounded-full bg-[var(--color-brand)] px-4 py-2.5 text-white transition hover:bg-slate-950">Review report</button>
       </div>}

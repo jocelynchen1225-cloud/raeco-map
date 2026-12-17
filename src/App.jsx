@@ -59,6 +59,7 @@ export default function App() {
 
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("start") === "map") enterMap();
+    if (new URLSearchParams(window.location.search).get("start") === "tools") goTo(APP_STATES.AI_TOOLS);
   }, []);
 
   const goTo = (state, patch = {}) => setCtx((prev) => ({ ...prev, ...patch, state }));
