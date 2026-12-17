@@ -1,12 +1,22 @@
-# RAECO AI Map V1.2
+# RAECO AI Map V8
 
 Interactive AEC AI discovery prototype for AAL Innovation.
 
 ## Version
 
-Current version: `5.1`
+Current version: `8`
 
 ## Version History
+
+### v8
+
+- Combined the **Project Lifecycle** and **Treemap** in the V3 map. Selecting a phase moves the lifecycle to the left and opens its tasks on the right. Tile size and bars show the number of use cases.
+- Added task and use case counts to phase cards and moved the stakeholder filter into a dropdown when a phase opens.
+- Added two homepage paths: **Build my own report** for map exploration and **Get a recommended report** for a five-question assessment.
+- Added a **Report Preview** so visitors can read a sample AI implementation report before choosing a path.
+- Added **Report** to the navigation for reviewing saved use cases and tools and reopening custom, recommended, and AI tools reports stored in the same browser.
+- Added six illustrated **Case Studies** to the homepage carousel and **Insight & Stories**, each with a dedicated article page. Editors can update the text and cover images in [content/case-studies](content/case-studies/).
+- Removed the duplicate close button from the recommended report overview.
 
 ### v5.1
 
@@ -42,24 +52,12 @@ Current version: `5.1`
 
 ## What This Version Includes
 
-- Home page with CTA: `EXPLORE BY YOUR ROLE`
-- Stakeholder selection screen with 12 real stakeholder roles
-- `View All` option to unlock the full metro map without choosing one stakeholder
-- Metro map overview driven by normalized RAECO phase/task/stakeholder data
-- Phase zoom interaction from the map overview
-- Task detail page connected from each phase task node
-- Scenario cards populated from the normalized AI solution dataset
-- Scenario cards include:
-  - scenario number
-  - scenario name
-  - pain point tags
-  - brief description
-  - stakeholders
-  - AI solutions
-  - AI techniques
-  - solution/deployment tags
-  - clearer `Explore` CTA button
-- Empty state for tasks that exist in the phase/task dataset but do not yet have matched scenario rows
+- Homepage with two report paths and an interactive sample report
+- Network, Lifecycle, and Phases map views with stakeholder filtering
+- Task details with use cases, pain points, AI solutions, and suggested tools
+- AI Tools directory and saved tools
+- Current selections and browser-local report history
+- Insight & Stories index and individual case study pages
 
 ## Data Notes
 
